@@ -1,0 +1,52 @@
+# config.yaml
+# ════════════════════════════════════════════════════════
+# Lecture 9 — Training Pipeline Configuration
+# All hyperparameters and paths in one place.
+# Change values here — not inside any Python script.
+# ════════════════════════════════════════════════════════
+
+# ── AWS Configuration ────────────────────────────────────
+aws:
+  region: us-east-1
+  # Your S3 bucket — must be globally unique
+  # Format: mlops-{your-name}-{random-suffix}
+  s3_bucket: mlops-mayur-demo
+  # Your ECR account ID — find in AWS Console top right
+  account_id: "233471821311"   # CHANGEME
+
+# ── S3 Paths (computed from bucket above) ───────────────
+s3:
+  data_prefix: data/              # s3://bucket/data/churn.csv
+  output_prefix: model-artifacts/ # s3://bucket/model-artifacts/
+  mlflow_prefix: mlflow/          # s3://bucket/mlflow/ (optional)
+
+# ── ECR Configuration ────────────────────────────────────
+ecr:
+  repository_name: churn-training
+  image_tag: latest
+
+# ── SageMaker Configuration ──────────────────────────────
+sagemaker:
+  # IAM role ARN — get from AWS Console → IAM → Roles
+  # Format: arn:aws:iam::ACCOUNT_ID:role/ROLE_NAME
+  role_arn: arn:aws:iam::233471821311:role/SageMakerExecutionRole  # CHANGEME
+  instance_type: ml.m5.xlarge    # $0.23/hr CPU — good for our demo
+  instance_count: 1
+  max_run: 3600                  # 1 hour max — cost protection
+  use_spot_instances: true       # up to 90% cheaper
+  max_wait: 7200                 # 2 hours max wait for spot
+
+# ── Training Hyperparameters ─────────────────────────────
+hyperparameters:
+  n_estimators: 200
+  max_depth: 5
+  learning_rate: 0.08
+  test_size: 0.2
+  random_state: 42
+  experiment_name: churn-sagemaker
+
+# ── Local Paths ───────────────────────────────────────────
+local:
+  data_path: data/churn.csv
+  output_path: models/
+  mlflow_uri: http://127.0.0.1:5000
